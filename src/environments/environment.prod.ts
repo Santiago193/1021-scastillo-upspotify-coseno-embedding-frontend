@@ -1,6 +1,5 @@
 export const environment = {
   production: true,
-  // Cambia esta URL por la del backend desplegado (Railway, Render, etc.)
-  apiUrl: 'https://api-upspotify.onrender.com',
+  apiUrl: 'https://one021-scastillo-upspotify-coseno.onrender.com',
   useMock: false,
 };
