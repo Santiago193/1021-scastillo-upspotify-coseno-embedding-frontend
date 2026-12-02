@@ -1,0 +1,16 @@
+<div class="loader-wrapper">
+  <div class="ripple-container">
+    <div class="ripple ripple-1"></div>
+    <div class="ripple ripple-2"></div>
+    <div class="ripple ripple-3"></div>
+    <div class="ripple ripple-4"></div>
+    <div class="center-icon">
+      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+      </svg>
+    </div>
+  </div>
+  @if (showMessage) {
+    <p class="loader-message">{{ message }}</p>
+  }
+</div>

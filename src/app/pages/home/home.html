@@ -1,0 +1,93 @@
+<app-navbar />
+
+<main class="page-container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content fade-in">
+      <h1 class="hero-title">¿Qué quieres escuchar hoy?</h1>
+
+      <!-- Barra de busqueda -->
+      <div class="search-bar-wrapper">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Artista, canción o letra..."
+            [(ngModel)]="query"
+            (keydown)="onKeyDown($event)"
+          />
+          <button class="search-mic-btn" (click)="goToVoiceSearch()" title="Buscar por voz">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+          <button class="search-btn" (click)="onSearch()">
+            Buscar
+          </button>
+        </div>
+
+        <!-- Toggle modo de busqueda -->
+        <div class="search-mode-toggle">
+          <button
+            class="mode-tab"
+            [class.active]="searchMode() === 'classic'"
+            (click)="setSearchMode('classic')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            Clasica
+          </button>
+          <button
+            class="mode-tab"
+            [class.active]="searchMode() === 'ai'"
+            (click)="setSearchMode('ai')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a4 4 0 0 1 4 4c0 1.5-.8 2.8-2 3.5V11h1a1 1 0 0 1 0 2h-1v1.5c1.2.7 2 2 2 3.5a4 4 0 0 1-8 0c0-1.5.8-2.8 2-3.5V13h-1a1 1 0 0 1 0-2h1V9.5C8.8 8.8 8 7.5 8 6a4 4 0 0 1 4-4z"/>
+            </svg>
+            Busqueda con IA
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seccion: Basado en tus busquedas -->
+  @if (hasHistory() && recommendedSongs().length > 0) {
+    <section class="songs-section fade-in">
+      <h2 class="section-title">Basado en tus búsquedas</h2>
+      <div class="songs-grid">
+        @for (cancion of recommendedSongs(); track cancion.id) {
+          <app-song-card
+            [cancion]="cancion"
+            (play)="onPlaySong($event)"
+          />
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Seccion: Canciones Populares -->
+  <section class="songs-section fade-in">
+    <h2 class="section-title">Canciones Populares</h2>
+    <div class="songs-grid">
+      @for (cancion of popularSongs(); track cancion.id) {
+        <app-song-card
+          [cancion]="cancion"
+          (play)="onPlaySong($event)"
+        />
+      }
+    </div>
+  </section>
+
+</main>

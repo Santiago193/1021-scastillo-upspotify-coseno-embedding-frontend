@@ -1,0 +1,143 @@
+.song-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  border-radius: var(--border-radius-md);
+  padding: 12px;
+  background: var(--color-surface);
+  transition: background var(--transition-fast);
+}
+
+.song-card:hover {
+  background: var(--color-surface-hover);
+}
+
+/* Art */
+.card-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--border-radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-hover);
+}
+
+.card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform var(--transition-normal);
+}
+
+.song-card:hover .card-art img {
+  transform: scale(1.04);
+}
+
+.card-art-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-hover);
+}
+
+.card-art-placeholder svg {
+  width: 40%;
+  height: 40%;
+  color: var(--color-text-secondary);
+  opacity: 0.4;
+}
+
+/* Play overlay */
+.card-play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 8px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.song-card:hover .card-play-overlay {
+  opacity: 1;
+}
+
+.card-play-btn {
+  width: 44px;
+  height: 44px;
+  background: var(--color-accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  transform: translateY(8px);
+  transition: transform var(--transition-fast);
+}
+
+.song-card:hover .card-play-btn {
+  transform: translateY(0);
+}
+
+.card-play-btn svg {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  margin-left: 2px;
+}
+
+/* Info */
+.card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-artist {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-similitud {
+  font-size: 0.78rem;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* Variante horizontal (para recomendaciones) */
+.song-card.horizontal {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+}
+
+.song-card.horizontal .card-art {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  aspect-ratio: unset;
+}
+
+/* Variante compact */
+.song-card.compact {
+  padding: 8px;
+  gap: 8px;
+}

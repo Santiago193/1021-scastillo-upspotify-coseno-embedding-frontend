@@ -1,0 +1,157 @@
+<app-navbar />
+
+<!-- Wrapper oculto para YouTube IFrame API -->
+@if (!loading() && cancion()) {
+  <div class="yt-hidden">
+    <div id="yt-player-container"></div>
+  </div>
+}
+
+<main class="page-container">
+
+  @if (loading()) {
+    <div class="player-loading fade-in">
+      <div class="loading-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  }
+
+  @if (!loading() && cancion()) {
+    <div class="player-layout fade-in">
+
+      <!-- ===== COLUMNA IZQUIERDA: reproductor ===== -->
+      <section class="player-main">
+
+        <!-- Boton atras -->
+        <button class="back-btn" (click)="goBack()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M19 12H5M12 5l-7 7 7 7"/>
+          </svg>
+        </button>
+
+        <!-- Portada grande -->
+        <div class="cover-wrapper">
+          <img
+            class="cover-img"
+            [src]="getPortada()"
+            [alt]="cancion()!.titulo"
+            [class.playing]="isPlaying()"
+            (error)="$any($event.target).src='https://img.youtube.com/vi/' + cancion()!.youtube_id + '/mqdefault.jpg'"
+          />
+          <!-- Vinilo girando detrás -->
+          <div class="vinyl" [class.spinning]="isPlaying()"></div>
+        </div>
+
+        <!-- Info de la cancion -->
+        <div class="track-info">
+          <h1 class="track-titulo">{{ cancion()!.titulo }}</h1>
+          <p class="track-artista">{{ cancion()!.artista }}</p>
+          <span class="track-genero">{{ cancion()!.genero }}</span>
+        </div>
+
+        <!-- Controles -->
+        <div class="controls">
+          <!-- Anterior -->
+          <button class="ctrl-btn" (click)="skipPrev()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/>
+            </svg>
+          </button>
+
+          <!-- Play / Pause -->
+          <button class="ctrl-btn play-btn" (click)="togglePlay()">
+            @if (isPlaying()) {
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            }
+          </button>
+
+          <!-- Siguiente -->
+          <button class="ctrl-btn" (click)="skipNext()">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 18l8.5-6L6 6v12zm2-8.14 5.19 2.14L8 14.14V9.86zM16 6h2v12h-2z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="progress-section">
+          <div class="progress-bar" (click)="seek($event)">
+            <div class="progress-fill" [style.width.%]="progress"></div>
+            <div class="progress-thumb" [style.left.%]="progress"></div>
+          </div>
+          <div class="progress-times">
+            <span>{{ formatTime(currentTime()) }}</span>
+            <span>{{ formatTime(duration()) }}</span>
+          </div>
+        </div>
+
+        <!-- Toggle letra -->
+        <button class="lyrics-toggle" (click)="toggleLyrics()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="6"  x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="15" y2="18"/>
+          </svg>
+          {{ showLyrics() ? 'Ocultar letra' : 'Mostrar letra' }}
+          <svg class="chevron" [class.rotated]="!showLyrics()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+        </button>
+
+        <!-- Letra -->
+        @if (showLyrics()) {
+          <div class="lyrics-container fade-in">
+            @for (linea of lyricsLines(); track $index) {
+              @if (linea.trim()) {
+                <p class="lyrics-line">{{ linea }}</p>
+              } @else {
+                <div class="lyrics-gap"></div>
+              }
+            }
+          </div>
+        }
+
+      </section>
+
+      <!-- ===== COLUMNA DERECHA: recomendaciones ===== -->
+      <aside class="player-sidebar">
+        <h2 class="sidebar-title">A continuación</h2>
+        <p class="sidebar-subtitle">Basadas en esta canción</p>
+
+        <div class="recommendations-list">
+          @for (rec of recommendations(); track rec.id) {
+            <div class="recommendation-item" (click)="onPlayRecommendation(rec)">
+              <div class="rec-cover">
+                <img
+                  [src]="'https://img.youtube.com/vi/' + rec.youtube_id + '/mqdefault.jpg'"
+                  [alt]="rec.titulo"
+                />
+                <div class="rec-play-overlay">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5v14l11-7z"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="rec-info">
+                <span class="rec-titulo">{{ rec.titulo }}</span>
+                <span class="rec-artista">{{ rec.artista }}</span>
+                @if (rec.similitud !== undefined) {
+                  <span class="rec-similitud">{{ ((rec.similitud) * 100).toFixed(0) }}% similitud</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+
+    </div>
+  }
+
+</main>

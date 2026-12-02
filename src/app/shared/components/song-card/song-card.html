@@ -1,0 +1,25 @@
+<div class="song-card" [class]="variant" (click)="onPlay()">
+  <div class="card-art">
+    <img
+      [src]="getPortada()"
+      [alt]="cancion.titulo"
+      loading="eager"
+      (error)="onImgError($event)"
+    />
+    <div class="card-play-overlay">
+      <div class="card-play-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-info">
+    <span class="card-title">{{ cancion.titulo }}</span>
+    <span class="card-artist">{{ cancion.artista }}</span>
+    @if (cancion.similitud !== undefined && cancion.similitud !== null) {
+      <span class="card-similitud">{{ getSimilitudPercent() }} similitud</span>
+    }
+  </div>
+</div>

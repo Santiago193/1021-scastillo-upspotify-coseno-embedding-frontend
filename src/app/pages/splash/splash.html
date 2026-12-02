@@ -1,0 +1,106 @@
+<div class="splash-root" [class]="phase">
+
+  <!-- Fondo radial -->
+  <div class="splash-bg"></div>
+
+  <!-- Pantalla inicial: logo + nombre + boton -->
+  <div class="welcome-content" [class.welcome-out]="phase !== 'idle'">
+
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+      </svg>
+    </div>
+
+    <div class="brand-info">
+      <h1><span class="brand-up">UP</span><span class="brand-spotify">Spotify</span></h1>
+      <p>La música que amas, a una búsqueda de distancia.</p>
+    </div>
+
+    <button class="btn-start" (click)="onBegin()">
+      Comenzar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- Pantalla loader -->
+  @if (phase === 'btn-shrink' || phase === 'ripple' || phase === 'done') {
+    <div class="loader-content loader-in">
+
+      <div class="loader-core">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+        </svg>
+
+        <!-- Anillo 1: 4 dots a 90deg -->
+        <div class="orb-ring orb-ring-1">
+          <div class="dot-wrapper" style="--rot:0deg">  <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:90deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:180deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:270deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 2: 4 dots a 90deg offset 45 -->
+        <div class="orb-ring orb-ring-2">
+          <div class="dot-wrapper" style="--rot:45deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:135deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:225deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:315deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 3: 3 dots a 120deg -->
+        <div class="orb-ring orb-ring-3">
+          <div class="dot-wrapper" style="--rot:0deg">  <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:120deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:240deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 4: 4 dots a 90deg -->
+        <div class="orb-ring orb-ring-4">
+          <div class="dot-wrapper" style="--rot:30deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:120deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:210deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:300deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 5: 3 dots a 120deg -->
+        <div class="orb-ring orb-ring-5">
+          <div class="dot-wrapper" style="--rot:60deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:180deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:300deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 6: 4 dots a 90deg -->
+        <div class="orb-ring orb-ring-6">
+          <div class="dot-wrapper" style="--rot:15deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:105deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:195deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:285deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 7: 3 dots a 120deg -->
+        <div class="orb-ring orb-ring-7">
+          <div class="dot-wrapper" style="--rot:0deg">  <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:120deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:240deg"><div class="orb-dot"></div></div>
+        </div>
+
+        <!-- Anillo 8: 4 dots a 90deg -->
+        <div class="orb-ring orb-ring-8">
+          <div class="dot-wrapper" style="--rot:45deg"> <div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:135deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:225deg"><div class="orb-dot"></div></div>
+          <div class="dot-wrapper" style="--rot:315deg"><div class="orb-dot"></div></div>
+        </div>
+
+      </div>
+
+      <p class="loading-msg">Preparando tu experiencia musical...</p>
+
+    </div>
+  }
+
+</div>

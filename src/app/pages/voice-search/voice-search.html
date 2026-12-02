@@ -1,0 +1,95 @@
+<app-navbar />
+
+<main class="voice-page">
+
+  <!-- Boton atras -->
+  <button class="back-btn" (click)="goBack()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+  </button>
+
+  <!-- Estado idle o listening: pantalla centrada con boton grande -->
+  @if (state() === 'idle' || state() === 'listening' || state() === 'error') {
+    <div class="shazam-screen fade-in">
+
+      <!-- Titulo arriba -->
+      <div class="voice-header">
+        <h1 class="voice-title">
+          @if (state() === 'idle')     { Toca para escuchar }
+          @if (state() === 'listening') { Escuchando... }
+          @if (state() === 'error')    { Intenta de nuevo }
+        </h1>
+        <p class="voice-subtitle">
+          @if (state() === 'idle')     { Di el nombre o letra de una canción }
+          @if (state() === 'listening') { Habla ahora }
+          @if (state() === 'error')    { {{ errorMsg() }} }
+        </p>
+      </div>
+
+      <!-- Boton central estilo Shazam -->
+      <div class="shazam-wrapper">
+
+        <!-- Ondas concentricas (solo al escuchar) -->
+        @if (state() === 'listening') {
+          <div class="wave wave-1"></div>
+          <div class="wave wave-2"></div>
+          <div class="wave wave-3"></div>
+          <div class="wave wave-4"></div>
+        }
+
+        <button
+          class="shazam-btn"
+          [class.listening]="state() === 'listening'"
+          [class.error]="state() === 'error'"
+          (click)="toggleListening()"
+        >
+          <!-- Microfono -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+            <line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+        </button>
+
+      </div>
+
+      <!-- Transcript en tiempo real (mientras escucha) -->
+      @if (transcript() && state() === 'listening') {
+        <p class="live-transcript fade-in">"{{ transcript() }}"</p>
+      }
+
+    </div>
+  }
+
+  <!-- Estado detected: resultado -->
+  @if (state() === 'detected') {
+    <div class="result-screen fade-in">
+
+      <div class="result-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+
+      <div class="result-text">
+        <span class="result-label">Escuché</span>
+        <p class="result-query">"{{ transcript() }}"</p>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-confirm" (click)="confirmSearch()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          Buscar esto
+        </button>
+        <button class="btn-reset" (click)="reset()">Intentar de nuevo</button>
+      </div>
+
+    </div>
+  }
+
+</main>

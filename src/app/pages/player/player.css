@@ -1,0 +1,513 @@
+/* Wrapper del iframe de YouTube — completamente oculto, solo audio */
+.yt-hidden {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  top: -9999px;
+  left: -9999px;
+  z-index: -1;
+}
+
+/* =============================================
+   LOADING
+   ============================================= */
+.player-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+
+.loading-dots { display: flex; gap: 8px; }
+
+.loading-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: bounce-dot 1.2s ease-in-out infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40%           { transform: scale(1);   opacity: 1; }
+}
+
+/* =============================================
+   LAYOUT
+   ============================================= */
+.player-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 40px;
+  padding: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+/* =============================================
+   COLUMNA PRINCIPAL
+   ============================================= */
+.player-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+}
+
+/* Boton atras */
+.back-btn {
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.back-btn:hover { background: var(--color-surface-hover); }
+.back-btn svg   { width: 20px; height: 20px; }
+
+/* =============================================
+   PORTADA
+   ============================================= */
+.cover-wrapper {
+  position: relative;
+  width: min(320px, 80vw);
+  height: min(320px, 80vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Vinilo girando detrás */
+.vinyl {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #1a1a1a 28%, #111 30%, #222 32%,
+      repeating-radial-gradient(circle at center, #1a1a1a 0px, #111 2px, #1a1a1a 4px));
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  transform: scale(1.12) translateX(28px);
+  transition: transform 0.5s ease;
+}
+
+.vinyl.spinning {
+  animation: vinyl-spin 4s linear infinite;
+}
+
+@keyframes vinyl-spin {
+  from { transform: scale(1.12) translateX(28px) rotate(0deg); }
+  to   { transform: scale(1.12) translateX(28px) rotate(360deg); }
+}
+
+/* Portada cuadrada */
+.cover-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.05);
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.cover-img.playing {
+  transform: scale(1.03);
+  box-shadow:
+    0 28px 80px rgba(0,0,0,0.8),
+    0 0 60px rgba(176,38,255,0.2),
+    0 0 0 1px rgba(255,255,255,0.05);
+}
+
+/* =============================================
+   INFO DE LA CANCION
+   ============================================= */
+.track-info {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.track-titulo {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  margin: 0;
+}
+
+.track-artista {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.track-genero {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-accent-dim);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+/* =============================================
+   BARRA DE PROGRESO
+   ============================================= */
+.progress-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar {
+  position: relative;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+
+.progress-bar:hover { height: 6px; }
+
+.progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: #B026FF;
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.progress-bar:hover .progress-thumb { opacity: 1; }
+
+.progress-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+
+/* =============================================
+   CONTROLES
+   ============================================= */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.ctrl-btn {
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: color 0.2s, transform 0.1s;
+}
+
+.ctrl-btn svg { width: 28px; height: 28px; }
+
+.ctrl-btn:hover {
+  color: var(--color-text);
+  transform: scale(1.1);
+}
+
+/* Boton play principal */
+.play-btn {
+  width: 68px;
+  height: 68px;
+  background: #B026FF;
+  color: #fff !important;
+  box-shadow: 0 0 32px rgba(176,38,255,0.5);
+  transition: transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+
+.play-btn svg { width: 32px; height: 32px; }
+
+.play-btn:hover {
+  transform: scale(1.08) !important;
+  box-shadow: 0 0 48px rgba(176,38,255,0.75) !important;
+}
+
+/* =============================================
+   BARRA DE PROGRESO
+   ============================================= */
+.progress-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar {
+  position: relative;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: height 0.15s ease;
+}
+
+.progress-bar:hover { height: 6px; }
+
+.progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: #B026FF;
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.progress-bar:hover .progress-thumb { opacity: 1; }
+
+.progress-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+}
+.lyrics-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--color-surface);
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  padding: 12px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  width: 100%;
+  transition: background 0.2s, color 0.2s;
+}
+
+.lyrics-toggle:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.lyrics-toggle svg:first-child { width: 18px; height: 18px; flex-shrink: 0; }
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  transition: transform 0.3s;
+}
+
+.chevron.rotated { transform: rotate(-90deg); }
+
+.lyrics-container {
+  background: var(--color-surface);
+  border-radius: 12px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.lyrics-line {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  line-height: 1.9;
+}
+
+.lyrics-gap { height: 16px; }
+
+.lyrics-container:hover .lyrics-line {
+  color: var(--color-text);
+}
+
+/* =============================================
+   SIDEBAR RECOMENDACIONES
+   ============================================= */
+.player-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: calc(var(--navbar-height, 64px) + 24px);
+}
+
+.sidebar-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 2px;
+}
+
+.sidebar-subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 10px;
+}
+
+.recommendations-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recommendation-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.recommendation-item:hover { background: var(--color-surface); }
+.recommendation-item:hover .rec-play-overlay { opacity: 1; }
+
+.rec-cover {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-surface-hover);
+  flex-shrink: 0;
+}
+
+.rec-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rec-play-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(176,38,255,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.rec-play-overlay svg { width: 22px; height: 22px; color: #fff; margin-left: 2px; }
+
+.rec-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rec-titulo {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rec-artista  { font-size: 0.78rem; color: var(--color-text-secondary); }
+.rec-similitud { font-size: 0.72rem; color: var(--color-accent); font-weight: 500; }
+
+/* =============================================
+   RESPONSIVE
+   ============================================= */
+@media (max-width: 1024px) {
+  .player-layout {
+    grid-template-columns: 1fr;
+    padding: 24px;
+  }
+
+  .player-sidebar { position: static; }
+
+  .recommendations-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .recommendation-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .rec-cover { width: 100%; height: auto; aspect-ratio: 1; }
+}
+
+@media (max-width: 600px) {
+  .player-layout { padding: 16px; }
+
+  .cover-wrapper { width: min(260px, 75vw); height: min(260px, 75vw); }
+
+  .recommendations-list { grid-template-columns: 1fr; }
+
+  .recommendation-item { flex-direction: row; align-items: center; }
+
+  .rec-cover { width: 56px; height: 56px; aspect-ratio: unset; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
